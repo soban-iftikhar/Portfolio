@@ -22,7 +22,7 @@ export default function Experience({ v }) {
             <div className="tl-item rv">
               <span className="tl-dot" aria-hidden="true"></span>
               <article className="tl-card">
-                <div className="tl-top"><span className="tl-type">Work</span><span className="tl-date">Jun 2026 - Aug 2026</span></div>
+                <div className="tl-top"><span className="tl-type">Work</span></div>
                 <h3 className="tl-role">AI / ML Intern</h3>
                 <p className="tl-co">Decimal Solutions · Islamabad</p>
                 <ul className="tl-pts">
@@ -36,7 +36,7 @@ export default function Experience({ v }) {
             <div className="tl-item rv">
               <span className="tl-dot" aria-hidden="true"></span>
               <article className="tl-card">
-                <div className="tl-top"><span className="tl-type">Work</span><span className="tl-date">Jul 2025 - Sep 2025</span></div>
+                <div className="tl-top"><span className="tl-type">Work</span></div>
                 <h3 className="tl-role">Full-Stack Developer Intern</h3>
                 <p className="tl-co">Decimal Solutions · Islamabad</p>
                 <ul className="tl-pts">
@@ -50,7 +50,7 @@ export default function Experience({ v }) {
             <div className="tl-item rv">
               <span className="tl-dot edu" aria-hidden="true"></span>
               <article className="tl-card">
-                <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">2023 - 2027</span></div>
+                <div className="tl-top"><span className="tl-type edu">Education</span></div>
                 <h3 className="tl-role">BS Software Engineering</h3>
                 <p className="tl-co">COMSATS University Islamabad</p>
               </article>
@@ -59,12 +59,12 @@ export default function Experience({ v }) {
               <span className="tl-dot edu" aria-hidden="true"></span>
               <div className="tl-mini">
                 <article className="tl-card">
-                  <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">2021 - 2023</span></div>
+                  <div className="tl-top"><span className="tl-type edu">Education</span></div>
                   <h3 className="tl-role" style={{ fontSize: "22px" }}>FSc Pre-Engineering</h3>
                   <p className="tl-co">Iman College, Sohal, Faisalabad</p>
                 </article>
                 <article className="tl-card">
-                  <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">2019 - 2021</span></div>
+                  <div className="tl-top"><span className="tl-type edu">Education</span></div>
                   <h3 className="tl-role" style={{ fontSize: "22px" }}>Matriculation</h3>
                   <p className="tl-co">Iman Public Higher Secondary School, Faisalabad</p>
                 </article>
