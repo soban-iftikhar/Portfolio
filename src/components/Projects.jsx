@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Scene from './Scene.jsx';
 import * as scenes from '../lib/scenes.js';
+import * as thumbs from '../lib/thumbs.js';
 import { calm, useInView } from '../lib/hooks.js';
-import { projects } from '../data/index.js';
+import { builds, projects } from '../data/index.js';
 
-const major = projects.filter(p => p.major), minor = projects.filter(p => !p.major);
+const short = p => p.name.replace(' LMS', '');
 const say = p => `${p.name}: ${p.steps.map(s => s.d).join(' ')}`;
 
 /* The four steps play on their own until someone picks one. */
@@ -44,13 +45,13 @@ function Steps({ p, step, pick, auto }) {
 }
 
 function Panel({ p, n, open, onLive }) {
-  const [ref, seen] = useInView('-15% 0px -15% 0px'), covered = useCovered(major[n + 1]?.k), live = seen && !covered;
+  const [ref, seen] = useInView('-15% 0px -15% 0px'), covered = useCovered(projects[n + 1]?.k), live = seen && !covered;
   const [step, pick, auto] = useSteps(live);
   useEffect(() => { if (live) onLive(p.k); }, [live, onLive, p.k]);
   return (
     <>
       <span className="stop" id={p.k} />
-      <article className="panel" ref={ref}>
+      <article className="panel spot" ref={ref}>
         <div className="panel-tx">
           <h3>{p.name}</h3>
           <p className="log">{p.log}</p>
@@ -60,45 +61,58 @@ function Panel({ p, n, open, onLive }) {
             {p.live && <a className="btn" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}
           </div>
         </div>
-        <Scene data={scenes[p.k]} step={step} label={say(p)} live={live} />
+        <Scene data={scenes[p.k]} step={step} label={say(p)} live={live} onPick={pick} />
       </article>
     </>
   );
 }
 
 function Details({ i, go, close }) {
-  const ref = useRef(null), p = major[i];
-  const [step, setStep] = useState(0);
+  const ref = useRef(null), p = projects[i], [step, setStep] = useState(0);
   useEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
   useEffect(() => { ref.current.scrollTop = 0; }, [i]);
-  const move = k => { setStep(0); go(n => (n + k + major.length) % major.length); };
-  const key = e => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); };
+  const show = n => { setStep(0); go(n); };
+  const key = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) show(n => (n + k + projects.length) % projects.length); };
   return (
     <dialog ref={ref} className="details" aria-labelledby="d-name" onClose={close} onKeyDown={key} onClick={e => { if (e.target === ref.current) close(); }}>
-      <div>
-        <div className="details-top">
-          <div className="details-bar">
-            <button className="round" type="button" onClick={() => move(-1)} aria-label="Previous project"><Icon n="prev" /></button>
-            <button className="round" type="button" onClick={() => move(1)} aria-label="Next project"><Icon n="next" /></button>
-            <button className="round" type="button" onClick={close} aria-label="Close"><Icon n="close" /></button>
-          </div>
-          <Scene key={p.k} data={scenes[p.k]} step={step} label={say(p)} live />
-          <div className="chips" role="group" aria-label="Steps">{p.steps.map((s, k) => <button key={s.t} type="button" aria-pressed={step === k + 1} onClick={() => setStep(step === k + 1 ? 0 : k + 1)}>{s.t}</button>)}</div>
-          <p className="tech"><b>Built with</b> {p.tech.join(', ')}</p>
-        </div>
-        <div className="details-tx">
-          <div>
-            <h2 id="d-name">{p.name}</h2>
-            <p>{p.desc}</p>
-            <div className="row">{p.live && <a className="btn main" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}<a className="btn" href="#contact" onClick={close}>Ask for a walkthrough</a></div>
-          </div>
-          <div>
-            <h4>What went into it</h4>
-            <ul>{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
+      <div className="details-in">
+        <header>
+          <nav aria-label="Projects">{projects.map((q, n) => <button key={q.k} type="button" aria-current={n === i ? 'true' : undefined} onClick={() => show(n)}>{short(q)}</button>)}</nav>
+          <button className="round" type="button" onClick={close} aria-label="Close"><Icon n="close" /></button>
+        </header>
+        <div className="story" key={p.k}>
+          <h2 id="d-name">{p.name}</h2>
+          <p className="sum">{p.sum}</p>
+          <dl>{p.points.map(q => <div key={q.t}><dt>{q.t}</dt><dd>{q.d}</dd></div>)}</dl>
+          <div className="row">
+            {p.live && <a className="btn main" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}
+            <a className="btn" href="#contact" onClick={close}>Ask for a walkthrough</a>
           </div>
         </div>
+        <div className="stage">
+          <Scene key={p.k} data={scenes[p.k]} step={step} label={say(p)} live onPick={setStep} />
+          <div className="track" role="group" aria-label="Steps">{p.steps.map((s, k) => <button key={s.t} type="button" aria-pressed={step === k + 1} onClick={() => setStep(step === k + 1 ? 0 : k + 1)}>{s.t}</button>)}</div>
+          <p className="now" aria-live="polite">{step ? p.steps[step - 1].d : 'Pick a step, or click any part of the drawing.'}</p>
+        </div>
+        <footer>{p.note && <p><b>{p.note}</b></p>}<p>{p.tech.join(', ')}</p></footer>
       </div>
     </dialog>
+  );
+}
+
+function Build({ p }) {
+  const to = p.live || p.source, out = { target: '_blank', rel: 'noopener noreferrer' }, art = <Scene data={thumbs[p.k]} label={`Drawing for ${p.name}`} />;
+  return (
+    <article className="build">
+      {to ? <a className="shot spot" href={to} {...out} aria-label={`Open ${p.name}`}>{art}</a> : <div className="shot spot">{art}</div>}
+      <div className="build-h">
+        <h4>{p.name}</h4>
+        {p.live && <a href={p.live} {...out} aria-label={`${p.name}, live site`}>Live <Icon n="out" /></a>}
+        {p.source && <a href={p.source} {...out} aria-label={`${p.name}, source code`}>Source <Icon n="out" /></a>}
+      </div>
+      <p>{p.d}</p>
+      <small>{p.tech}</small>
+    </article>
   );
 }
 
@@ -110,20 +124,13 @@ export default function Projects() {
         <div className="deck">
           <div className="bar">
             <h2>Projects</h2>
-            <nav aria-label="Projects">{major.map(p => <a key={p.k} href={'#' + p.k} aria-current={cur === p.k ? 'true' : undefined}>{p.name.replace(' LMS', '')}</a>)}</nav>
+            <nav aria-label="Projects">{projects.map(p => <a key={p.k} href={'#' + p.k} aria-current={cur === p.k ? 'true' : undefined}>{short(p)}</a>)}</nav>
           </div>
-          {major.map((p, i) => <Panel key={p.k} p={p} n={i} onLive={setCur} open={() => setOpen(i)} />)}</div>
-        <div className="more"><h3 className="sub">Smaller builds</h3>
-        <div className="small">
-          {minor.map(p => (
-            <article key={p.k}>
-              <a className="shot" href={p.live || p.github} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name}`}>{p.img ? <img src={p.img} alt={p.alt} loading="lazy" decoding="async" /> : <Scene data={scenes.news} label="A stack of news pages" />}</a>
-              <h4>{p.name}</h4>
-              <p>{p.log}</p>
-              <p className="links">{p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Live <Icon n="out" /></a>}{p.github && <a href={p.github} target="_blank" rel="noopener noreferrer">Source <Icon n="out" /></a>}</p>
-            </article>
-          ))}
-        </div></div>
+          {projects.map((p, i) => <Panel key={p.k} p={p} n={i} onLive={setCur} open={() => setOpen(i)} />)}</div>
+        <div className="more">
+          <div className="head"><h2>Coursework and smaller builds</h2></div>
+          <div className="small">{builds.map(p => <Build key={p.k} p={p} />)}</div>
+        </div>
       </div>
       {open !== null && <Details i={open} go={setOpen} close={() => setOpen(null)} />}
     </section>

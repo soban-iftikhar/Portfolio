@@ -23,22 +23,28 @@ export function About() {
   );
 }
 
-const Entry = ({ e }) => (
-  <li>
-    <p className="when">{e.from} – {e.to}</p>
-    <div><h4>{e.role}</h4><p className="org">{e.at}</p>{e.points && <ul>{e.points.map(p => <li key={p}>{p}</li>)}</ul>}</div>
-  </li>
-);
+/* How far along a course of study is today, for the rail. */
+const done = (from, to) => Math.max(0, Math.min(1, (Date.now() - new Date(from)) / (new Date(to) - new Date(from))));
 
 export function Experience() {
   return (
     <section id="experience" className="sec">
       <div className="wrap">
         <div className="head"><h2>Experience</h2></div>
-        <div className="xp">
-          <div><h3 className="sub">Work</h3><ol className="line">{work.map(e => <Entry key={e.role} e={e} />)}</ol></div>
-          <div><h3 className="sub">Education</h3><ol className="line slim">{education.map(e => <Entry key={e.role} e={e} />)}</ol></div>
-        </div>
+        <ol className="jobs">{work.map(e => (
+          <li key={e.role}>
+            <div><h3>{e.role}</h3><p className="org">{e.at}</p><p className="when">{e.from} – {e.to}</p></div>
+            <ul>{e.points.map(p => <li key={p}>{p}</li>)}</ul>
+          </li>
+        ))}</ol>
+        <h2 className="edu-h">Education</h2>
+        <ol className="edu">{[...education].reverse().map(e => (
+          <li key={e.role} style={{ '--done': e.now ? done(...e.now) : 1 }}>
+            <i aria-hidden="true" />
+            <p className="when">{e.from} – {e.to}</p>
+            <h3>{e.role}</h3><p className="org">{e.at}</p>
+          </li>
+        ))}</ol>
       </div>
     </section>
   );

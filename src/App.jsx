@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Cursor from './components/Cursor.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import Projects from './components/Projects.jsx';
@@ -12,6 +13,7 @@ export default function App() {
       <a className="skip" href="#projects">Skip to projects</a>
       <Nav />
       <main><Hero /><Projects /><About /><Experience /><Stack /><Certificates /><Contact /></main>
+      <Cursor />
     </>
   );
 }

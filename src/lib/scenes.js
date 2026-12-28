@@ -12,7 +12,7 @@ function scene({ nodes, flows = [], base, plate = true, pad = [30, 44, 28, 44] }
   }
   [...nodes].sort((a, b) => a.at[0] + a.at[1] - b.at[0] - b.at[1]).forEach((q, i) => {
     const foot = plate && !q.bare ? `<g class="c-n">${g.box(q.x - .35, q.y - .35, -.12, q.w + .7, q.d + .7, .12)}</g>` : '';
-    svg += `<g class="nd c-${q.c || 's'} ${(q.s || []).map(n => 's' + n).join(' ')}" style="--i:${i}">${foot}${q.draw(g, q)}</g>`;
+    svg += `<g class="nd c-${q.c || 's'} ${(q.s || []).map(n => 's' + n).join(' ')}" ${q.s ? `data-s="${q.s[0]}"` : ''} style="--i:${i}">${foot}${q.draw(g, q)}</g>`;
     if (q.label) { const e = plate && !q.bare ? .35 : 0, [a, b] = q.under ? g.p(q.x + q.w + e, q.y + q.d + e) : [g.p(...q.at)[0], g.p(q.x, q.y, q.h)[1]]; labels.push({ t: q.label, a, b, under: q.under, s: q.s || [] }); }
   });
   const [x0, y0, x1, y1] = g.b, X = x0 - pad[3], Y = y0 - pad[0], W = x1 - x0 + pad[1] + pad[3], H = y1 - y0 + pad[0] + pad[2];
@@ -123,9 +123,3 @@ export const campus = (() => {
   const [x0, y0, x1, y1] = g.b, X = x0 - 10, Y = y0 - 16, W = x1 - x0 + 20, H = y1 - y0 + 50;
   return { vb: [X, Y, W, H].map(Math.round).join(' '), ratio: W / H, roads: roads + `<g class="c-g">${g.box(hub[0] - .5, hub[1] - .5, 0, 1, 1, .3)}</g>`, items: all.map(q => ({ ...q, x: (q.a - X) / W * 100, y: (q.b - Y) / H * 100 })) };
 })();
-
-/* ---- a stack of pages for NewsBuzz ---- */
-export const news = scene({
-  pad: [16, 24, 16, 24], plate: false,
-  nodes: [{ id: 'n', at: [0, 0], w: 4.4, d: 3.2, h: 2, c: 'w', draw: (g, q) => [0, 1, 2, 3].map(i => g.box(q.x, q.y, i * .5, 4.4, 3.2, .1)).join('') + g.flat('ph', q.x + .3, q.y + .3, 1.7, 1.5, 1.6) + [0, 1, 2, 3].map(k => g.flat('rule', q.x + 2.3, q.y + .35 + k * .38, k === 3 ? 1 : 1.75, .14, 1.6)).join('') + [0, 1, 2].map(k => g.flat('rule', q.x + .3, q.y + 2.05 + k * .33, 3.75 - k * .7, .14, 1.6)).join('') }],
-});
