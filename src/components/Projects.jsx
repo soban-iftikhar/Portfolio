@@ -1,86 +1,131 @@
-import React from 'react';
-import Scene from './Scenes.jsx';
+import { useEffect, useRef, useState } from 'react';
+import Icon from './Icon.jsx';
+import Scene from './Scene.jsx';
+import * as scenes from '../lib/scenes.js';
+import { calm, useInView } from '../lib/hooks.js';
+import { projects } from '../data/index.js';
 
-/* Projects section. `v` is the view model built in App.renderVals(). */
-export default function Projects({ v }) {
-  const { dragEnd, dragMove, dragStart, onTrackScroll, pjKey, pjNext, pjNum, pjPrev, projects, setPj, setTrack } = v;
+const major = projects.filter(p => p.major), minor = projects.filter(p => !p.major);
+const say = p => `${p.name}: ${p.steps.map(s => s.d).join(' ')}`;
+
+/* The four steps play on their own until someone picks one. */
+function useSteps(playing) {
+  const [step, setStep] = useState(0), [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!playing || held || calm()) return;
+    const t = setInterval(() => setStep(s => s % 4 + 1), 3600);
+    return () => clearInterval(t);
+  }, [playing, held]);
+  return [step, n => { setHeld(true); setStep(n); }, playing && !held];
+}
+
+/* Panels stack, so one can be on screen yet hidden under the next. Those should not keep moving. */
+function useCovered(next) {
+  const [covered, set] = useState(false);
+  useEffect(() => {
+    if (!next) return;
+    const io = new IntersectionObserver(([e]) => set(!e.isIntersecting), { rootMargin: '-30% 0px 10000px 0px' });
+    io.observe(document.getElementById(next));
+    return () => io.disconnect();
+  }, [next]);
+  return covered;
+}
+
+function Steps({ p, step, pick, auto }) {
+  return (
+    <ol className="steps">
+      {p.steps.map((s, i) => (
+        <li key={s.t} className={step === i + 1 ? 'on' : ''}>
+          <button type="button" onClick={() => pick(i + 1)} aria-pressed={step === i + 1}><b>{s.t}</b><span>{s.d}</span>{auto && step === i + 1 && <i aria-hidden="true" />}</button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Panel({ p, n, open, onLive }) {
+  const [ref, seen] = useInView('-15% 0px -15% 0px'), covered = useCovered(major[n + 1]?.k), live = seen && !covered;
+  const [step, pick, auto] = useSteps(live);
+  useEffect(() => { if (live) onLive(p.k); }, [live, onLive, p.k]);
   return (
     <>
-      <section id="projects" className="sec" ref={setPj} style={{ backgroundColor: "var(--bg2)" }}>
-        <div className="wrap">
-          <div className="sec-head rv rv-shift">
-            <div>
-              <p className="label"><svg className="px pi" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M0 0h8v6h-8zM3 6h2v1h-2zM2 7h4v1h-4z"></path><path fill="var(--bg)" d="M1 1h6v4h-6z"></path><path className="blink" fill="currentColor" d="M2 2h1v2h-1z"></path><path fill="var(--acc2)" d="M4 2h2v1h-2zM4 3h1v1h-1z"></path></svg>Projects</p>
-              <h2 className="h2">Things I've <em>built.</em></h2>
-            </div>
-            <div>
-              <p className="sub">AI platforms, real-time apps and a few games. Swipe or drag the row, use the arrows, or open a card for details.</p>
-              <div className="pj-ctrl" style={{ marginTop: "22px" }}>
-                <button className="icon-btn lg" type="button" onClick={pjPrev} aria-label="Previous project">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
-                </button>
-                <p className="pj-count" aria-live="polite"><b>{pjNum}</b>/ 09</p>
-                <button className="icon-btn lg" type="button" onClick={pjNext} aria-label="Next project">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                </button>
-              </div>
-            </div>
+      <span className="stop" id={p.k} />
+      <article className="panel" ref={ref}>
+        <div className="panel-tx">
+          <h3>{p.name}</h3>
+          <p className="log">{p.log}</p>
+          <Steps p={p} step={step} pick={pick} auto={auto} />
+          <div className="row">
+            <button className="btn main" type="button" onClick={open}>How it's built <Icon n="next" /></button>
+            {p.live && <a className="btn" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}
           </div>
         </div>
-
-        <div className="pj-zone rv rv-shift" onKeyDown={pjKey}>
-          <div className="track" ref={setTrack} onScroll={onTrackScroll} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} aria-label="Projects, scroll horizontally">
-            {(projects).map((p, i_p) => (
-    <React.Fragment key={i_p}>
-              <article className={p.now ? 'pcard now' : 'pcard'}>
-                <button className="pc-frame" type="button" onClick={p.open} aria-label={`Open ${p.name} details`}>
-                  <span className="chrome" aria-hidden="true"><i></i><i></i><i></i><span>{p.url}</span></span>
-                  <span className="view" style={{ display: "block" }}>
-                    <Scene k={p.k} play={p.play} img={p.img} alt={p.alt} />
-                  </span>
-                  <span className="pc-open" aria-hidden="true">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
-                </button>
-                <div className="pc-body">
-                  <div>
-                  <p className="pc-meta"><b>{p.num}</b><span>{p.genre}</span></p>
-                  <h3 className="pc-title">{p.name}</h3>
-                  <p className="pc-log">{p.log}</p>
-                  </div>
-                  <div>
-                  <div className="chips">
-                    {(p.top).map((t, i_t) => (
-    <React.Fragment key={i_t}><span className="chip">{t}</span></React.Fragment>
-    ))}
-                  </div>
-                  <div className="pc-links">
-                    {(p.live) ? (<>
-                      <a href={p.live} target="_blank" rel="noopener noreferrer">Live demo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
-                    </>) : null}
-                    {(p.github) ? (<>
-                      <a href={p.github} target="_blank" rel="noopener noreferrer">Source<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg></a>
-                    </>) : null}
-                  </div>
-                  </div>
-                </div>
-              </article>
-            </React.Fragment>
-    ))}
-          </div>
-          <div className="wrap">
-            <div className="pj-idx" role="group" aria-label="Jump to a project">
-              {projects.map((p) => (
-                <button key={p.num} type="button" className={p.now ? 'on' : ''} aria-current={p.now ? 'true' : undefined} onClick={p.go}><b>{p.num}</b><span>{p.name}</span></button>
-              ))}
-            </div>
-            <div className="pj-foot">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16"></path></svg>Drag, swipe or use ← →</span>
-              <span>Some previews are UI mockups</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-  
+        <Scene data={scenes[p.k]} step={step} label={say(p)} live={live} />
+      </article>
     </>
+  );
+}
+
+function Details({ i, go, close }) {
+  const ref = useRef(null), p = major[i];
+  const [step, setStep] = useState(0);
+  useEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
+  useEffect(() => { ref.current.scrollTop = 0; }, [i]);
+  const move = k => { setStep(0); go(n => (n + k + major.length) % major.length); };
+  const key = e => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); };
+  return (
+    <dialog ref={ref} className="details" aria-labelledby="d-name" onClose={close} onKeyDown={key} onClick={e => { if (e.target === ref.current) close(); }}>
+      <div>
+        <div className="details-top">
+          <div className="details-bar">
+            <button className="round" type="button" onClick={() => move(-1)} aria-label="Previous project"><Icon n="prev" /></button>
+            <button className="round" type="button" onClick={() => move(1)} aria-label="Next project"><Icon n="next" /></button>
+            <button className="round" type="button" onClick={close} aria-label="Close"><Icon n="close" /></button>
+          </div>
+          <Scene key={p.k} data={scenes[p.k]} step={step} label={say(p)} live />
+          <div className="chips" role="group" aria-label="Steps">{p.steps.map((s, k) => <button key={s.t} type="button" aria-pressed={step === k + 1} onClick={() => setStep(step === k + 1 ? 0 : k + 1)}>{s.t}</button>)}</div>
+          <p className="tech"><b>Built with</b> {p.tech.join(', ')}</p>
+        </div>
+        <div className="details-tx">
+          <div>
+            <h2 id="d-name">{p.name}</h2>
+            <p>{p.desc}</p>
+            <div className="row">{p.live && <a className="btn main" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}<a className="btn" href="#contact" onClick={close}>Ask for a walkthrough</a></div>
+          </div>
+          <div>
+            <h4>What went into it</h4>
+            <ul>{p.feats.map(f => <li key={f}>{f}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function Projects() {
+  const [open, setOpen] = useState(null), [cur, setCur] = useState('');
+  return (
+    <section id="projects" className="sec">
+      <div className="wrap">
+        <div className="deck">
+          <div className="bar">
+            <h2>Projects</h2>
+            <nav aria-label="Projects">{major.map(p => <a key={p.k} href={'#' + p.k} aria-current={cur === p.k ? 'true' : undefined}>{p.name.replace(' LMS', '')}</a>)}</nav>
+          </div>
+          {major.map((p, i) => <Panel key={p.k} p={p} n={i} onLive={setCur} open={() => setOpen(i)} />)}</div>
+        <div className="more"><h3 className="sub">Smaller builds</h3>
+        <div className="small">
+          {minor.map(p => (
+            <article key={p.k}>
+              <a className="shot" href={p.live || p.github} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name}`}>{p.img ? <img src={p.img} alt={p.alt} loading="lazy" decoding="async" /> : <Scene data={scenes.news} label="A stack of news pages" />}</a>
+              <h4>{p.name}</h4>
+              <p>{p.log}</p>
+              <p className="links">{p.live && <a href={p.live} target="_blank" rel="noopener noreferrer">Live <Icon n="out" /></a>}{p.github && <a href={p.github} target="_blank" rel="noopener noreferrer">Source <Icon n="out" /></a>}</p>
+            </article>
+          ))}
+        </div></div>
+      </div>
+      {open !== null && <Details i={open} go={setOpen} close={() => setOpen(null)} />}
+    </section>
   );
 }
