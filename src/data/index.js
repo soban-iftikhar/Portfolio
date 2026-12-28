@@ -1,3 +1,5 @@
+export const MAIL = 'sobaniftikhar1098@gmail.com';
+
 /* All portfolio content lives here. Edit text, links and images without touching components. */
 
 /* The five products. Each has a drawing in lib/scenes.js under the same key. */
@@ -33,9 +35,9 @@ export const projects = [
 export const builds = [
   { k: 'evote', name: 'E-voting pipeline', d: 'Docker’s sample app, delivered to Kubernetes with tests and autoscaling.', tech: 'Jenkins, Kubernetes', live: null, source: 'https://github.com/soban-iftikhar/Acedemic-Projects/tree/main/evoting-app-devops' },
   { k: 'guard', name: 'Linux System Guardian', d: 'Process control, message passing and a multithreaded file analyser.', tech: 'C++, C, Bash', live: null, source: 'https://github.com/soban-iftikhar/Acedemic-Projects/tree/main/Operating%20System/LinuxSystemGuardian' },
-  { k: 'ctf', name: 'Mini CTF', d: 'A capture-the-flag platform for SQL injection, XSS, access control and cryptography.', tech: 'Flask and MERN', live: null, source: 'https://github.com/soban-iftikhar/Acedemic-Projects/tree/main/Information%20Security/Mini%20CTF' },
+  { k: 'ctf', name: 'Mini CTF', d: 'Capture-the-flag challenges in web security and cryptography.', tech: 'Flask and MERN', live: null, source: 'https://github.com/soban-iftikhar/Acedemic-Projects/tree/main/Information%20Security/Mini%20CTF' },
   { k: 'house', name: 'House price prediction', d: 'Six models compared on Islamabad homes, the best one served in an app.', tech: 'Python, scikit-learn', live: null, source: 'https://github.com/soban-iftikhar/Acedemic-Projects/tree/main/Machine%20Learning/house_price_prediction' },
-  { k: 'league', name: 'Fantasy League System', d: 'Four user roles on a stack, a queue and a binary search tree, all written from scratch.', tech: 'C++, data structures', live: null, source: null },
+  { k: 'league', name: 'Fantasy League System', d: 'Built on a stack, a queue and a search tree, all written from scratch.', tech: 'C++, data structures', live: null, source: null },
   { k: 'brew', name: 'Brew Cafe', d: 'A cafe site with a filterable menu and a cart that checks out over WhatsApp.', tech: 'React, Tailwind CSS', live: 'https://brew-isb.vercel.app/', source: 'https://github.com/soban-iftikhar/BREW' },
   { k: 'wordle', name: 'Wordle Clone', d: 'Complete game logic, tile feedback and an on-screen keyboard.', tech: 'React', live: 'https://wordle-eight-zeta.vercel.app/', source: 'https://github.com/soban-iftikhar/Frontend-projects' },
   { k: 'ttt', name: 'Tic-Tac-Toe AI', d: 'Three levels, up to a Minimax opponent that cannot be beaten.', tech: 'React, Minimax', live: 'https://tic-tac-toe-beta-silk.vercel.app/', source: 'https://github.com/soban-iftikhar/Frontend-projects' },

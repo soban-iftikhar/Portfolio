@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import Poster from './Poster.jsx';
 import Scene from './Scene.jsx';
+import { Walkthrough } from './Message.jsx';
 import * as scenes from '../lib/scenes.js';
-import * as thumbs from '../lib/thumbs.js';
 import { calm, useInView } from '../lib/hooks.js';
 import { builds, projects } from '../data/index.js';
 
@@ -68,12 +69,12 @@ function Panel({ p, n, open, onLive }) {
 }
 
 function Details({ i, go, close }) {
-  const ref = useRef(null), p = projects[i], [step, setStep] = useState(0);
+  const ref = useRef(null), p = projects[i], [step, setStep] = useState(0), [ask, setAsk] = useState(false);
   useEffect(() => { const d = ref.current; d.showModal(); return () => d.close(); }, []);
   useEffect(() => { ref.current.scrollTop = 0; }, [i]);
   const show = n => { setStep(0); go(n); };
   const key = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) show(n => (n + k + projects.length) % projects.length); };
-  return (
+  return (<>
     <dialog ref={ref} className="details" aria-labelledby="d-name" onClose={close} onKeyDown={key} onClick={e => { if (e.target === ref.current) close(); }}>
       <div className="details-in">
         <header>
@@ -86,7 +87,7 @@ function Details({ i, go, close }) {
           <dl>{p.points.map(q => <div key={q.t}><dt>{q.t}</dt><dd>{q.d}</dd></div>)}</dl>
           <div className="row">
             {p.live && <a className="btn main" href={p.live} target="_blank" rel="noopener noreferrer">Open live site <Icon n="out" /></a>}
-            <a className="btn" href="#contact" onClick={close}>Ask for a walkthrough</a>
+            <button className="btn" type="button" onClick={() => setAsk(true)}>Ask for a walkthrough</button>
           </div>
         </div>
         <div className="stage">
@@ -97,23 +98,8 @@ function Details({ i, go, close }) {
         <footer>{p.note && <p><b>{p.note}</b></p>}<p>{p.tech.join(', ')}</p></footer>
       </div>
     </dialog>
-  );
-}
-
-function Build({ p }) {
-  const to = p.live || p.source, out = { target: '_blank', rel: 'noopener noreferrer' }, art = <Scene data={thumbs[p.k]} label={`Drawing for ${p.name}`} />;
-  return (
-    <article className="build">
-      {to ? <a className="shot spot" href={to} {...out} aria-label={`Open ${p.name}`}>{art}</a> : <div className="shot spot">{art}</div>}
-      <div className="build-h">
-        <h4>{p.name}</h4>
-        {p.live && <a href={p.live} {...out} aria-label={`${p.name}, live site`}>Live <Icon n="out" /></a>}
-        {p.source && <a href={p.source} {...out} aria-label={`${p.name}, source code`}>Source <Icon n="out" /></a>}
-      </div>
-      <p>{p.d}</p>
-      <small>{p.tech}</small>
-    </article>
-  );
+    {ask && <Walkthrough name={p.name} close={() => setAsk(false)} />}
+  </>);
 }
 
 export default function Projects() {
@@ -129,7 +115,7 @@ export default function Projects() {
           {projects.map((p, i) => <Panel key={p.k} p={p} n={i} onLive={setCur} open={() => setOpen(i)} />)}</div>
         <div className="more">
           <div className="head"><h2>Coursework and smaller builds</h2></div>
-          <div className="small">{builds.map(p => <Build key={p.k} p={p} />)}</div>
+          <div className="wall">{builds.map(p => <Poster key={p.k} p={p} />)}</div>
         </div>
       </div>
       {open !== null && <Details i={open} go={setOpen} close={() => setOpen(null)} />}

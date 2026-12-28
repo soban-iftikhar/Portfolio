@@ -14,7 +14,7 @@ export default function Cursor() {
     let to = null, raf = 0, size = 11, want = 11, last = 0, seen = null, W = 0, H = 0;
     const fit = () => { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
     // Dialogs open above the page, so the canvas has to be raised again after one opens.
-    const raise = () => { const d = document.querySelector('dialog[open]'); if (d !== seen) { seen = d; c.hidePopover(); c.showPopover(); } };
+    const raise = () => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); if (d !== seen) { seen = d; c.hidePopover(); c.showPopover(); } };
     const diamond = (px, py, r) => { x.beginPath(); x.moveTo(px, py - r / 2); x.lineTo(px + r, py); x.lineTo(px, py + r / 2); x.lineTo(px - r, py); x.closePath(); };
     const draw = now => {
       const k = Math.min(2, (now - last) / 16.7 || 1), css = getComputedStyle(document.documentElement); last = now;

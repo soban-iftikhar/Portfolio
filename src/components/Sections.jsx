@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { alsoUsed, certificates, education, stack, work } from '../data/index.js';
+import { MessageForm } from './Message.jsx';
+import { MAIL, alsoUsed, certificates, education, stack, work } from '../data/index.js';
 
 export function About() {
   return (
@@ -103,11 +104,7 @@ export function Certificates() {
   );
 }
 
-const MAIL = 'sobaniftikhar1098@gmail.com';
 export function Contact() {
-  const [f, setF] = useState({ name: '', mail: '', msg: '' });
-  const set = k => e => setF({ ...f, [k]: e.target.value });
-  const href = `mailto:${MAIL}?subject=${encodeURIComponent(f.name ? `Message from ${f.name}` : 'Hello Soban')}&body=${encodeURIComponent([f.msg, f.name, f.mail].filter(Boolean).join('\n\n'))}`;
   return (
     <section id="contact" className="sec contact">
       <div className="wrap ct">
@@ -121,13 +118,7 @@ export function Contact() {
             <li><small>GitHub</small><a href="https://github.com/soban-iftikhar" target="_blank" rel="noopener noreferrer">soban-iftikhar <Icon n="out" /></a></li>
           </ul>
         </div>
-        <div className="form">
-          <label>Your name<input type="text" autoComplete="name" value={f.name} onChange={set('name')} /></label>
-          <label>Your email<input type="email" autoComplete="email" value={f.mail} onChange={set('mail')} /></label>
-          <label>What are you building?<textarea rows="4" value={f.msg} onChange={set('msg')} /></label>
-          <a className="btn main" href={href}>Write the email <Icon n="next" /></a>
-          <small>Opens your email app with the message filled in.</small>
-        </div>
+        <MessageForm />
       </div>
       <footer className="wrap foot"><span>© 2026 Muhammad Soban</span><a href="#top">Back to top</a></footer>
     </section>
