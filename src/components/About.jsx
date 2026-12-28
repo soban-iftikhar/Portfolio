@@ -32,7 +32,7 @@ export default function About({ v }) {
               <li><small>Education</small><span>BS Software Engineering, COMSATS University Islamabad</span></li>
               <li><small>Open to</small><span>Full-time roles · Contract work</span></li>
             </ul>
-            <a className="cv" href="/Muhammad-Soban-Resume.pdf" download="Muhammad-Soban-Resume.pdf" target="_blank" rel="noopener" aria-label="Download resume as PDF">
+            <a className="cv" href="/Muhammad-Soban-Resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open resume PDF in a new tab">
               <div className="cv-page" aria-hidden="true">
                 <b>MUHAMMAD SOBAN</b><em>FULL STACK DEVELOPER</em>
                 <hr />
@@ -41,8 +41,8 @@ export default function About({ v }) {
                 <small>PROJECTS</small><i style={{ width: "90%" }}></i>
               </div>
               <div className="cv-row">
-                <div><b>Resume.pdf</b><small>PDF · click to download</small></div>
-                <span className="cv-dl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg></span>
+                <div><b>Resume.pdf</b><small>PDF · opens in a new tab</small></div>
+                <span className="cv-dl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
               </div>
             </a>
           </div>

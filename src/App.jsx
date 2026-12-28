@@ -18,7 +18,7 @@ import CertLightbox from './components/CertLightbox.jsx';
 class App extends Component {
   togglePx = () => this.setState({ px: !this.state.px });
 
-  state = { px: false, theme: null, pj: 0, modal: -1, stackTab: 0, certFilter: 'all', certActive: 0, cfHover: false, lightbox: false, fName: '', fMail: '', fMsg: '' };
+  state = { px: false, theme: null, pj: 0, pjSeen: false, modal: -1, stackTab: 0, certFilter: 'all', certActive: 0, cfHover: false, lightbox: false, fName: '', fMail: '', fMsg: '' };
 
   /* ---------------- Content ---------------- */
   P = projects;
@@ -34,7 +34,7 @@ class App extends Component {
   setEditor = (el) => { this.edEl = el; };
   setAvatar = (el) => { this.avEl = el; };
   setTrack = (el) => { this.trackEl = el; };
-  setFill = (el) => { this.fillEl = el; };
+  setPj = (el) => { this.pjEl = el; };
   setRing = (el) => { this.ringEl = el; };
   setWorld = (el) => { this.worldEl = el; };
   setTrail = (el) => { this.trailEl = el; };
@@ -50,6 +50,23 @@ class App extends Component {
     this.armWorld(0);
     this.armTrail(0);
     this.armCertFront(0);
+    this.armProjects();
+  }
+
+  /* Keyboard focus moves into the project dialog when it opens and returns to the card when it closes. */
+  componentDidUpdate(_, prev) {
+    const was = prev.modal >= 0, is = this.state.modal >= 0;
+    if (is && !was) {
+      this.modalFrom = document.activeElement;
+      const x = document.querySelector('.pm-x'); if (x) x.focus();
+    } else if (was && !is && this.modalFrom) { this.modalFrom.focus({ preventScroll: true }); this.modalFrom = null; }
+  }
+
+  /* Project scenes play only while their section is on screen. */
+  armProjects() {
+    if (!this.pjEl || typeof IntersectionObserver === 'undefined') return;
+    this.pio = new IntersectionObserver((es) => es.forEach((en) => this.setState({ pjSeen: en.isIntersecting })), { rootMargin: '-25% 0px -25% 0px' });
+    this.pio.observe(this.pjEl);
   }
 
   /* Each time the certificates come into view, start from the AI Hackathon National Finalist card. */
@@ -213,7 +230,9 @@ class App extends Component {
     clearTimeout(this.trailWait);
     if (this.wio) this.wio.disconnect();
     if (this.cio) this.cio.disconnect();
+    if (this.pio) this.pio.disconnect();
     clearTimeout(this.cfWait);
+    clearTimeout(this.pjAimT);
     if (this.wro) this.wro.disconnect();
     if (this.g && this.g.raf) cancelAnimationFrame(this.g.raf);
     clearTimeout(this.quipT);
@@ -310,8 +329,6 @@ class App extends Component {
       this.rafC = 0;
       const t = this.trackEl; if (!t) return;
       const max = t.scrollWidth - t.clientWidth;
-      const p = max > 0 ? t.scrollLeft / max : 0;
-      if (this.fillEl) this.fillEl.style.transform = 'scaleX(' + Math.max(0.11, Math.min(1, 0.11 + p * 0.89)) + ')';
       const step = this.cardStep();
       let idx = step ? Math.round(t.scrollLeft / step) : 0;
       if (max - t.scrollLeft < 4) idx = this.P.length - 1;
@@ -319,12 +336,16 @@ class App extends Component {
       if (idx !== this.state.pj) this.setState({ pj: idx });
     });
   };
-  pjStep(dir) {
+  glide() { return this.reduced() ? 'auto' : 'smooth'; }
+  pjGo(i) {
     const t = this.trackEl; if (!t) return;
-    const max = t.scrollWidth - t.clientWidth, step = this.cardStep();
-    if (dir > 0 && t.scrollLeft >= max - 4) t.scrollTo({ left: 0, behavior: 'smooth' });
-    else if (dir < 0 && t.scrollLeft <= 4) t.scrollTo({ left: max, behavior: 'smooth' });
-    else t.scrollBy({ left: dir * step, behavior: 'smooth' });
+    /* Remember where we are heading, so quick presses add up instead of restarting mid-scroll. */
+    this.pjAim = i; clearTimeout(this.pjAimT); this.pjAimT = setTimeout(() => { this.pjAim = null; }, 700);
+    t.scrollTo({ left: i * this.cardStep(), behavior: this.glide() });
+  }
+  pjStep(dir) {
+    const n = this.P.length, from = this.pjAim == null ? this.state.pj : this.pjAim;
+    this.pjGo((from + dir + n) % n);
   }
   pjPrev = () => this.pjStep(-1);
   pjNext = () => this.pjStep(1);
@@ -349,7 +370,7 @@ class App extends Component {
     this.justDragged = true; setTimeout(() => { this.justDragged = false; }, 60);
     const step = this.cardStep();
     t.classList.remove('is-drag');
-    if (step) t.scrollTo({ left: Math.round(t.scrollLeft / step) * step, behavior: 'smooth' });
+    if (step) t.scrollTo({ left: Math.round(t.scrollLeft / step) * step, behavior: this.glide() });
   };
 
   /* ---------------- Project modal ---------------- */
@@ -358,7 +379,12 @@ class App extends Component {
   modalPrev = () => { const n = this.P.length; this.setState({ modal: (this.state.modal - 1 + n) % n }); };
   modalNext = () => { const n = this.P.length; this.setState({ modal: (this.state.modal + 1) % n }); };
   modalKey = (e) => {
-    if (e.key === 'Escape') this.closeModal();
+    if (e.key === 'Tab') {
+      const f = e.currentTarget.querySelectorAll('button, a[href]'), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+    else if (e.key === 'Escape') this.closeModal();
     else if (e.key === 'ArrowRight') this.modalNext();
     else if (e.key === 'ArrowLeft') this.modalPrev();
   };
@@ -414,7 +440,9 @@ class App extends Component {
       num: this.pad(i + 1),
       top: p.tech.slice(0, 4),
       img: p.img || null,
-      mk: { leads: p.k === 'leads', bol: p.k === 'bol', lms: p.k === 'lms', sw: p.k === 'sw', hm: p.k === 'hm', nb: p.k === 'nb' },
+      now: i === s.pj,
+      play: i === s.pj && s.pjSeen && s.modal < 0,
+      go: () => this.pjGo(i),
       open: () => this.openModal(i)
     }));
     const mi = s.modal >= 0 ? s.modal : 0;
@@ -472,7 +500,7 @@ class App extends Component {
 
     return {
       setRoot: this.setRoot, setEditor: this.setEditor, setAvatar: this.setAvatar,
-      setTrack: this.setTrack, setFill: this.setFill, setRing: this.setRing,
+      setTrack: this.setTrack, setPj: this.setPj, setRing: this.setRing,
       setWorld: this.setWorld, setTrail: this.setTrail, setCf: this.setCf, gameTap: this.gameTap, gameKey: this.gameKey,
       pxCls: s.px ? 'px-on' : '', pxPressed: s.px ? 'true' : 'false', pxLabel: s.px ? 'back to photo' : '8-bit mode', togglePx: this.togglePx,
       theme, isDark: theme === 'dark', isLight: theme === 'light',

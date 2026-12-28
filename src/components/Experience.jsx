@@ -22,22 +22,35 @@ export default function Experience({ v }) {
             <div className="tl-item rv">
               <span className="tl-dot" aria-hidden="true"></span>
               <article className="tl-card">
-                <div className="tl-top"><span className="tl-type">Work</span></div>
-                <h3 className="tl-role">Full-Stack Developer Intern</h3>
+                <div className="tl-top"><span className="tl-type">Work</span><span className="tl-date">Sep 2026 - Present</span></div>
+                <h3 className="tl-role">Software Engineer (Part-Time)</h3>
                 <p className="tl-co">Decimal Solutions · Islamabad</p>
                 <ul className="tl-pts">
-                  <li>Built and shipped full-stack products across the MERN stack, Java Spring Boot and Next.js, including DABS and AI-driven real estate platforms.</li>
-                  <li>Added machine learning lead scoring, NLP-based buyer intent detection and automated scraping pipelines on top of the core backend and frontend.</li>
-                  <li>Designed RESTful APIs and integrated them with responsive React and Next.js frontends for smooth data flow and system performance.</li>
-                  <li>Ran real-time debugging and managed professional version control workflows under senior mentorship, prioritizing long-term maintainability and clean code.</li>
+                  <li>Build and ship full-stack products across the MERN stack, Java Spring Boot and Next.js.</li>
+                  <li>Contribute to products such as DABS and AI-driven real estate platforms, adding machine learning lead scoring, NLP-based buyer intent detection and automated scraping pipelines.</li>
                 </ul>
                 <div className="chips"><span className="chip">MERN Stack</span><span className="chip">Java · Spring Boot</span><span className="chip">Next.js</span><span className="chip">Python · FastAPI</span></div>
               </article>
             </div>
             <div className="tl-item rv">
+              <span className="tl-dot" aria-hidden="true"></span>
+              <article className="tl-card">
+                <div className="tl-top"><span className="tl-type">Work</span><span className="tl-date">Jul 2025 - Sep 2025</span></div>
+                <h3 className="tl-role">Full-Stack Developer Intern</h3>
+                <p className="tl-co">Decimal Solutions · Islamabad</p>
+                <ul className="tl-pts">
+                  <li>Built and deployed full-stack web applications using the MERN stack, focusing on scalable system architecture and clean code.</li>
+                  <li>Designed RESTful APIs and integrated them with responsive React frontends to ensure smooth data flow and system performance.</li>
+                  <li>Ran real-time debugging and managed professional version control workflows under senior mentorship to deliver reliable software.</li>
+                  <li>Worked on end-to-end development tasks, prioritizing long-term maintainability and performance optimization.</li>
+                </ul>
+                <div className="chips"><span className="chip">MERN Stack</span><span className="chip">REST APIs</span><span className="chip">Git</span></div>
+              </article>
+            </div>
+            <div className="tl-item rv">
               <span className="tl-dot edu" aria-hidden="true"></span>
               <article className="tl-card">
-                <div className="tl-top"><span className="tl-type edu">Education</span></div>
+                <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">Sep 2023 - Jun 2027</span></div>
                 <h3 className="tl-role">BS Software Engineering</h3>
                 <p className="tl-co">COMSATS University Islamabad</p>
               </article>
@@ -46,12 +59,12 @@ export default function Experience({ v }) {
               <span className="tl-dot edu" aria-hidden="true"></span>
               <div className="tl-mini">
                 <article className="tl-card">
-                  <div className="tl-top"><span className="tl-type edu">Education</span></div>
+                  <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">2021 - 2023</span></div>
                   <h3 className="tl-role" style={{ fontSize: "22px" }}>FSc Pre-Engineering</h3>
                   <p className="tl-co">Iman College, Sohal, Faisalabad</p>
                 </article>
                 <article className="tl-card">
-                  <div className="tl-top"><span className="tl-type edu">Education</span></div>
+                  <div className="tl-top"><span className="tl-type edu">Education</span><span className="tl-date">2019 - 2021</span></div>
                   <h3 className="tl-role" style={{ fontSize: "22px" }}>Matriculation</h3>
                   <p className="tl-co">Iman Public Higher Secondary School, Faisalabad</p>
                 </article>
